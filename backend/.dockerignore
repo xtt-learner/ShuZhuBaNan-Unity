@@ -1,0 +1,14 @@
+**
+!requirements.txt
+!com.py
+!app/**/*.py
+!scripts/**/*.py
+.env
+.env.*
+.git
+.venv
+__pycache__
+**/__pycache__
+app/temp
+app/tour_texts
+data

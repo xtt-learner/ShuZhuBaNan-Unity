@@ -1,0 +1,24 @@
+from __future__ import annotations
+
+import logging
+
+from fastapi import APIRouter
+from starlette.concurrency import run_in_threadpool
+
+from app.models.request_models import TtsRequest
+from app.models.response_models import TtsResponse
+from app.services.session_service import session_service
+from app.services.tts_service import tts_service
+
+router = APIRouter(tags=["tts"])
+logger = logging.getLogger("digital_twin.tts")
+
+
+@router.post("/tts", response_model=TtsResponse)
+async def synthesize_speech(request: TtsRequest) -> TtsResponse:
+    session_id = session_service.resolve_session_id(request.session_id)
+    logger.info("tts_start session_id=%s text=%s", session_id, request.text)
+    audio_path = await run_in_threadpool(tts_service.synthesize_to_file, request.text)
+    audio_url = tts_service.audio_url(audio_path)
+    logger.info("tts_done session_id=%s audio_url=%s path=%s", session_id, audio_url, audio_path)
+    return TtsResponse(audio_url=audio_url, session_id=session_id)
